@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#29283f">
+<title>2027 LEVEL UP</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:15px;
+background:#fff0f6;color:#29283f;
+font-family:Arial,sans-serif
+}
+header{
+background:#29283f;color:white;
+text-align:center;padding:25px;
+border-radius:22px
+}
+header h1{margin:0;font-size:28px}
+header p{color:#f8dce9}
+nav{
+display:flex;flex-wrap:wrap;
+gap:8px;margin:16px 0
+}
+button{
+background:#f4c9df;color:#29283f;
+border:0;border-radius:12px;
+padding:12px;font-weight:bold;
+cursor:pointer
+}
+nav button{flex:1 1 27%}
+section{
+background:white;padding:18px;
+border-radius:19px;margin:14px 0;
+box-shadow:0 3px 12px #eacddd
+}
+h2{color:#a34e7a}
+input,textarea,select{
+width:100%;padding:12px;
+border:1px solid #e7bfd2;
+border-radius:10px;margin:7px 0;
+font-size:15px;background:#fffafd
+}
+textarea{min-height:100px}
+.hidden{display:none}
+.entry{
+background:#fff0f6;padding:12px;
+border-radius:10px;margin:9px 0;
+overflow-wrap:anywhere
+}
+.entry button{float:right;padding:6px}
+.task{
+display:flex;gap:10px;
+align-items:center;padding:10px;
+border-bottom:1px solid #f5dce8
+}
+.task input{width:auto}
+.done{text-decoration:line-through;color:#999}
+.stat{
+display:inline-block;background:#f8dce9;
+padding:14px;border-radius:13px;margin:4px
+}
+.small{font-size:12px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎀 2027 LEVEL UP</h1>
+<p>New year • New goals • New beginnings</p>
+</header>
+
+<nav>
+<button onclick="show('home')">🏠 Home</button>
+<button onclick="show('goals')">🎯 Goals</button>
+<button onclick="show('tasks')">📝 To-do</button>
+<button onclick="show('monthly')">📅 Month</button>
+<button onclick="show('journal')">📔 Journal</button>
+<button onclick="show('habits')">🌷 Habits</button>
+</nav>
+
+<section id="home">
+<h2>Welcome to your 2027 ✨</h2>
+<p>Make this year meaningful, one day at a time.</p>
+<div class="stat">🌸 <span id="completed">0</span><br>Tasks done</div>
+<div class="stat">🎯 <span id="goalCount">0</span><br>Goals</div>
+<div class="stat">📝 <span id="taskCount">0</span><br>Tasks</div>
+<h2>My yearly intention</h2>
+<textarea id="intention" placeholder="My intentions for 2027..."></textarea>
+<button onclick="saveText('intention')">Save intention</button>
+<h2>My favourite quote 💗</h2>
+<textarea id="quote" placeholder="My favourite quote..."></textarea>
+<button onclick="saveText('quote')">Save quote</button>
+</section>
+
+<section id="goals" class="hidden">
+<h2>🎯 My 2027 Goals</h2>
+<input id="goalInput" placeholder="Write a goal">
+<button onclick="add('goalInput','goalsData','goalList')">+ Add Goal</button>
+<div id="goalList"></div>
+</section>
+
+<section id="tasks" class="hidden">
+<h2>📝 My To-do List</h2>
+<input id="taskInput" placeholder="Write a task">
+<button onclick="add('taskInput','tasksData','taskList')">+ Add Task</button>
+<div id="taskList"></div>
+</section>
+
+<section id="monthly" class="hidden">
+<h2>📅 Monthly Planner</h2>
+<select id="month">
+<option>January</option>
+<option>February</option>
+<option>March</option>
+<option>April</option>
+<option>May</option>
+<option>June</option>
+<option>July</option>
+<option>August</option>
+<option>September</option>
+<option>October</option>
+<option>November</option>
+<option>December</option>
+</select>
+<input id="monthGoal" placeholder="My monthly goal">
+<textarea id="monthNotes" placeholder="Plans, important dates and notes..."></textarea>
+<button onclick="saveMonth()">Save Month</button>
+<p id="monthStatus"></p>
+</section>
+
+<section id="journal" class="hidden">
+<h2>📔 My Journal</h2>
+<input type="date" id="journalDate">
+<textarea id="journalText" placeholder="Dear diary..."></textarea>
+<button onclick="saveJournal()">Save Entry</button>
+<div id="journalList"></div>
+</section>
+
+<section id="habits" class="hidden">
+<h2>🌷 Habit Tracker</h2>
+<input id="habitInput" placeholder="Enter a habit">
+<button onclick="add('habitInput','habitsData','habitList')">+ Add Habit</button>
+<div id="habitList"></div>
+</section>
+
+<script>
+function getData(k){
+return JSON.parse(localStorage.getItem(k)||"[]");
+}
+function putData(k,v){
+localStorage.setItem(k,JSON.stringify(v));
+}
+
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+}
+
+function saveText(id){
+localStorage.setItem(id,document.getElementById(id).value);
+alert("Saved 💗");
+}
+
+function add(inputId,key,listId){
+let input=document.getElementById(inputId);
+let value=input.value.trim();
+if(!value)return;
+let data=getData(key);
+data.push({text:value,done:false});
+putData(key,data);
+input.value="";
+renderAll();
+}
+
+function removeItem(key,index){
+let data=getData(key);
+data.splice(index,1);
+putData(key,data);
+renderAll();
+}
+
+function toggleTask(index){
+let data=getData("tasksData");
+data[index].done=!data[index].done;
+putData("tasksData",data);
+renderAll();
+}
+
+function renderList(key,id,checkable){
+let data=getData(key);
+let list=document.getElementById(id);
+list.innerHTML="";
+data.forEach((item,index)=>{
+let div=document.createElement("div");
+div.className=checkable?"task":"entry";
+if(checkable){
+let check=document.createElement("input");
+check.type="checkbox";
+check.checked=item.done;
+check.onchange=()=>toggleTask(index);
+div.appendChild(check);
+}
+let span=document.createElement("span");
+span.textContent=item.text;
+if(item.done)span.className="done";
+div.appendChild(span);
+let del=document.createElement("button");
+del.textContent="✕";
+del.onclick=()=>removeItem(key,index);
+div.appendChild(del);
+list.appendChild(div);
+});
+}
+
+function renderAll(){
+renderList("goalsData","goalList",false);
+renderList("tasksData","taskList",true);
+renderList("habitsData","habitList",false);
+document.getElementById("goalCount").textContent=getData("goalsData").length;
+document.getElementById("taskCount").textContent=getData("tasksData").length;
+document.getElementById("completed").textContent=getData("tasksData").filter(x=>x.done).length;
+}
+
+function saveMonth(){
+let month=document.getElementById("month").value;
+let data=getData("monthsData").filter(x=>x.month!==month);
+data.push({
+month:month,
+goal:document.getElementById("monthGoal").value,
+notes:document.getElementById("monthNotes").value
+});
+putData("monthsData",data);
+document.getElementById("monthStatus").textContent="Saved 💗";
+}
+
+function loadMonth(){
+let month=document.getElementById("month").value;
+let item=getData("monthsData").find(x=>x.month===month);
+document.getElementById("monthGoal").value=item?item.goal:"";
+document.getElementById("monthNotes").value=item?item.notes:"";
+}
+
+function saveJournal(){
+let date=document.getElementById("journalDate").value;
+let text=document.getElementById("journalText").value.trim();
+if(!date||!text){
+alert("Enter date and journal entry");
+return;
+}
+let data=getData("journalData");
+data.push({date:date,text:text});
+putData("journalData",data);
+document.getElementById("journalText").value="";
+renderJournal();
+}
+
+function renderJournal(){
+let list=document.getElementById("journalList");
+list.innerHTML="";
+getData("journalData").forEach((item,index)=>{
+let div=document.createElement("div");
+div.className="entry";
+let p=document.createElement("p");
+p.textContent=item.date+" — "+item.text;
+div.appendChild(p);
+let del=document.createElement("button");
+del.textContent="Delete";
+del.onclick=()=>{
+let data=getData("journalData");
+data.splice(index,1);
+putData("journalData",data);
+renderJournal();
+};
+div.appendChild(del);
+list.appendChild(div);
+});
+}
+
+document.getElementById("month").addEventListener("change",loadMonth);
+document.getElementById("intention").value=localStorage.getItem("intention")||"";
+document.getElementById("quote").value=localStorage.getItem("quote")||"";
+
+renderAll();
+renderJournal();
+loadMonth();
+</script>
+</body>
+</html>
