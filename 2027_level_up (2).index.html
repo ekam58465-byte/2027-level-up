@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#29283f">
+<title>2027 Level Up </title>
+<style>
+:root{--ink:#29283f;--pink:#f8dce9;--lav:#eae5fb;--green:#e1f1e5;--yellow:#fff0d5;--paper:#fffafd;--muted:#777487}
+*{box-sizing:border-box}body{margin:0;background:#f7f3fa;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--ink);color:white;padding:24px 18px 20px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:27px;letter-spacing:1px}header p{margin:6px 0 0;color:#e6d9ef;font-size:13px}
+.wrap{max-width:850px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-1px}
+.stat,.panel,.tile{border-radius:17px;padding:14px;background:white;box-shadow:0 3px 14px #29283f0b}
+.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:#625b70}.stat:nth-child(1){background:var(--pink)}.stat:nth-child(2){background:var(--green)}.stat:nth-child(3){background:var(--lav)}
+nav{display:flex;gap:7px;overflow:auto;padding:14px 0 10px;scrollbar-width:thin}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:white;color:var(--ink);font-weight:650}
+nav button.active{background:var(--ink);color:white}
+h2{font-size:21px;margin:12px 0 5px}h3{font-size:15px;margin:12px 0 8px}.sub{font-size:13px;color:var(--muted);margin:3px 0 13px}
+input,textarea,select{width:100%;border:1px solid #e5dfeb;border-radius:12px;padding:11px;background:#fff;color:var(--ink);font:inherit;margin:5px 0}
+textarea{min-height:115px;resize:vertical}.btn{border:0;border-radius:12px;background:var(--ink);color:white;padding:11px 15px;font-weight:650;cursor:pointer;margin:5px 0}.btn.light{background:#eee9f6;color:var(--ink)}.row{display:flex;gap:8px;align-items:center}.row input{flex:1}.item{display:flex;align-items:center;gap:9px;padding:11px;margin:7px 0;background:#faf8fc;border-radius:12px}.item label{flex:1}.item input[type=checkbox]{width:auto;margin:0;accent-color:#6a9b77}.del{border:0;background:transparent;color:#9b7187;font-size:18px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:100px;text-align:left;border:0;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}.tile small{display:block;font-weight:400;margin-top:6px;color:#625b70}.tile:nth-child(4n+1){background:var(--pink)}.tile:nth-child(4n+2){background:var(--lav)}.tile:nth-child(4n+3){background:var(--green)}.tile:nth-child(4n){background:var(--yellow)}
+.progress{height:9px;border-radius:20px;background:#ece8f1;overflow:hidden}.progress span{display:block;height:100%;background:#70a77e;width:0}
+.hidden{display:none!important}.hero{padding:18px;border-radius:18px;background:linear-gradient(135deg,#f8dce9,#eae5fb)}.hero h2{margin:0}.badge{display:inline-block;background:#eee9f6;padding:5px 9px;border-radius:20px;font-size:12px}
+footer{text-align:center;color:#888296;font-size:12px;padding:22px 0}
+@media(min-width:650px){.tiles{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>✿ 2027 LEVEL UP</h1><p>YOUR YEAR • YOUR LIFE • YOUR GROWTH</p></header>
+<main class="wrap">
+<section class="stats">
+ <div class="stat"><strong id="taskStat">0</strong><span>Tasks done</span></div>
+ <div class="stat"><strong id="goalStat">0</strong><span>Goals reached</span></div>
+ <div class="stat"><strong id="habitStat">0/6</strong><span>Today's habits</span></div>
+</section>
+<nav id="nav"></nav>
+<section id="app"></section>
+<footer>Made for your 2027 ✨ · Your data is stored in this browser on this device.</footer>
+</main>
+<script>
+const pages=[["Home","⌂"],["To-do","✓"],["Calendar","▦"],["Goals","◎"],["Habits","🌱"],["Journal","♡"],["Study","✎"],["Vision","✧"],["Mood","☻"],["Progress","🏆"]];
+const today=()=>new Date().toISOString().slice(0,10);
+const initial={tasks:[{id:1,text:"Study today's lessons",done:false},{id:2,text:"Complete homework",done:false}],goals:[{id:1,text:"Work towards 95%+ in academics",done:false},{id:2,text:"Explore studying in Canada",done:false},{id:3,text:"Learn a useful skill",done:false}],habits:{},events:[],journal:{},study:{},vision:"🎓 Academic excellence\\n🇨🇦 Explore Canada\\n💡 Learn new skills\\n🎨 Creativity\\n🌍 Travel and adventures",moods:{},moodNotes:{}};
+let data;try{data=JSON.parse(localStorage.getItem("levelUp2027"))||initial}catch{data=initial}
+let page="Home";
+function save(){localStorage.setItem("levelUp2027",JSON.stringify(data));stats()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function stats(){document.getElementById("taskStat").textContent=data.tasks.filter(x=>x.done).length;document.getElementById("goalStat").textContent=data.goals.filter(x=>x.done).length;document.getElementById("habitStat").textContent=Object.values(data.habits[today()]||{}).filter(Boolean).length+"/6"}
+function go(p){page=p;render()}
+function nav(){document.getElementById("nav").innerHTML=pages.map(([p,i])=>`<button class="${page===p?'active':''}" onclick="go('${p}')">${i} ${p}</button>`).join("")}
+function addTask(){let x=document.getElementById("newTask").value.trim();if(x){data.tasks.push({id:Date.now(),text:x,done:false});save();render()}}
+function addGoal(){let x=document.getElementById("newGoal").value.trim();if(x){data.goals.push({id:Date.now(),text:x,done:false});save();render()}}
+function toggle(kind,id,checked){data[kind]=data[kind].map(x=>x.id===id?{...x,done:checked}:x);save();render()}
+function remove(kind,id){data[kind]=data[kind].filter(x=>x.id!==id);save();render()}
+function checkList(kind,arr){return arr.map(x=>`<div class="item"><input type="checkbox" ${x.done?"checked":""} onchange="toggle('${kind}',${x.id},this.checked)"><label>${esc(x.text)}</label><button class="del" onclick="remove('${kind}',${x.id})">×</button></div>`).join("")}
+const habitNames=["Study session","Read something useful","Move your body","Creative time","Organise my day","Sleep on time"];
+function render(){nav();stats();let a=document.getElementById("app");
+if(page==="Home"){let td=data.tasks.filter(x=>x.done).length,gd=data.goals.filter(x=>x.done).length,hd=Object.values(data.habits[today()]||{}).filter(Boolean).length;a.innerHTML=`<div class="hero"><h2>Make this year count! ✨</h2><p>Dream it. Plan it. Do it. Repeat.</p><span class="badge">${today()}</span></div><h2>Your dashboard</h2><p class="sub">A little progress every day adds up.</p><div class="tiles">${pages.slice(1).map(([p,i])=>`<button class="tile" onclick="go('${p}')">${i} ${p}<small>${p==="To-do"?td+" tasks completed":p==="Goals"?gd+" goals completed":p==="Habits"?hd+"/6 habits today":"Open "+p.toLowerCase()}</small></button>`).join("")}</div>`}
+else if(page==="To-do"){a.innerHTML=`<h2>📝 My to-do list</h2><p class="sub">Add tasks and tick them off when finished.</p><div class="row"><input id="newTask" placeholder="What needs to be done?" onkeydown="if(event.key==='Enter')addTask()"><button class="btn" onclick="addTask()">Add</button></div>${checkList("tasks",data.tasks)}`}
+else if(page==="Goals"){a.innerHTML=`<h2>🎯 My 2027 goals</h2><p class="sub">Turn your dreams into achievable milestones.</p><div class="row"><input id="newGoal" placeholder="Write a new goal" onkeydown="if(event.key==='Enter')addGoal()"><button class="btn" onclick="addGoal()">Add</button></div>${checkList("goals",data.goals)}`}
+else if(page==="Habits"){let h=data.habits[today()]||{};a.innerHTML=`<h2>🌱 Today's habits</h2><p class="sub">Check off each habit as you complete it.</p><div class="panel"><h2>${Object.values(h).filter(Boolean).length}/6</h2><div class="progress"><span style="width:${Object.values(h).filter(Boolean).length/6*100}%"></span></div></div>${habitNames.map((n,i)=>`<div class="item"><input type="checkbox" ${h[i]?"checked":""} onchange="data.habits[today()]??={};data.habits[today()][${i}]=this.checked;save();render()"><label>${n}</label></div>`).join("")}<button class="btn light" onclick="data.habits[today()]={};save();render()">Reset today's habits</button>`}
+else if(page==="Calendar"){a.innerHTML=`<h2>📅 My calendar</h2><p class="sub">Add reminders and important dates.</p><input id="eventDate" type="date" value="${today()}"><input id="eventName" placeholder="Event or reminder"><button class="btn" onclick="let d=document.getElementById('eventDate').value,n=document.getElementById('eventName').value.trim();if(d&&n){data.events.push({id:Date.now(),date:d,text:n});save();render()}">Save event</button><h3>Upcoming events</h3>${data.events.sort((x,y)=>x.date.localeCompare(y.date)).map(e=>`<div class="item"><label><b>${esc(e.text)}</b><br><small>${e.date}</small></label><button class="del" onclick="data.events=data.events.filter(x=>x.id!==${e.id});save();render()">×</button></div>`).join("")||"<p class='sub'>No events yet.</p>"}`}
+else if(page==="Journal"){let d=today();a.innerHTML=`<h2>📔 Daily journal</h2><p class="sub">Write freely. Your entry is saved on this device.</p><div class="panel"><span class="badge">${d}</span><textarea id="journalText" placeholder="Today I feel...&#10;&#10;Something good that happened...&#10;&#10;What I learned...&#10;&#10;Tomorrow I want to...">${esc(data.journal[d]||"")}</textarea><button class="btn" onclick="data.journal['${d}']=document.getElementById('journalText').value;save();alert('Journal saved on this device!')">Save journal</button></div>`}
+else if(page==="Study"){let d=today();a.innerHTML=`<h2>📚 Study planner</h2><p class="sub">Class 12 · PCB study space</p><div class="hero"><h3>Academic focus ✏️</h3><p>Work steadily towards your academic goals.</p></div><textarea id="studyText" placeholder="Physics:&#10;Chemistry:&#10;Biology:&#10;Today's learning target:">${esc(data.study[d]||"")}</textarea><button class="btn" onclick="data.study['${d}']=document.getElementById('studyText').value;save();alert('Study plan saved!')">Save today's study plan</button>`}
+else if(page==="Vision"){a.innerHTML=`<h2>🌈 My vision board</h2><div class="hero"><h2>2027 — LEVEL UP ✨</h2><p>Dream big. Take small steps.</p></div><p class="sub">Write your dreams, destinations, career ideas and milestones.</p><textarea id="visionText">${esc(data.vision)}</textarea><button class="btn" onclick="data.vision=document.getElementById('visionText').value;save();alert('Vision board saved!')">Save vision board</button>`}
+else if(page==="Mood"){let d=today();a.innerHTML=`<h2>😊 Mood check-in</h2><p class="sub">How are you feeling today?</p><select id="moodSelect"><option>😄 Excited</option><option>😊 Happy</option><option>😌 Calm</option><option>😐 Okay</option><option>😟 Stressed</option><option>😴 Tired</option></select><textarea id="moodNote" placeholder="Anything you want to write about today...">${esc(data.moodNotes[d]||"")}</textarea><button class="btn" onclick="data.moods['${d}']=document.getElementById('moodSelect').value;data.moodNotes['${d}']=document.getElementById('moodNote').value;save();alert('Mood saved!')">Save mood</button><p class="sub">Today's saved mood: ${esc(data.moods[d]||"Not recorded yet")}</p>`;if(data.moods[d])document.getElementById("moodSelect").value=data.moods[d]}
+else if(page==="Progress"){let t=data.tasks.filter(x=>x.done).length,g=data.goals.filter(x=>x.done).length,h=Object.values(data.habits[today()]||{}).filter(Boolean).length,total=data.tasks.length+data.goals.length+6,done=t+g+h,p=total?Math.round(done/total*100):0;a.innerHTML=`<h2>🏆 My progress</h2><div class="hero"><h2>${p}%</h2><p>Combined checklist progress</p><div class="progress"><span style="width:${p}%"></span></div></div><div class="tiles"><div class="tile">✓ Tasks<small>${t} completed</small></div><div class="tile">◎ Goals<small>${g} completed</small></div><div class="tile">🌱 Habits<small>${h}/6 today</small></div></div><h3>Achievements</h3><div class="item">🌟 First task ${t>0?"· Unlocked":"· Keep going"}</div><div class="item">🎯 First goal ${g>0?"· Unlocked":"· Keep going"}</div><div class="item">🌿 All habits ${h===6?"· Unlocked":"· Keep going"}</div><p class="sub">Progress is calculated from your current tasks, goals and today's habits.</p>`}
+}
+render();
+</script>
+</body>
+</html>
